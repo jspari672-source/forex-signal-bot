@@ -27,7 +27,7 @@ CFG = {
     "session_filter": True,
     "session_utc": (7, 21),
     "telegram_token": "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo",
-    "telegram_chat_id": "",  # Khali chhodein - Bot khud aapka Chat ID pakad lega!
+    "telegram_chat_id": "8614440597",
 }
 
 # ============================ 2. ALL FOREX PAIRS, METALS & COINS ============================
@@ -92,32 +92,15 @@ SAFETY_RULES = """
 4. Pehle kam se kam 15 din Paper Trading / Demo par iske signals test karein.
 """
 
-# ============================ 4. AUTO CHAT-ID & TELEGRAM ALERT ============================
-def get_chat_id(token):
-    if CFG["telegram_chat_id"].strip():
-        return CFG["telegram_chat_id"].strip()
-    try:
-        r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=10).json()
-        for item in reversed(r.get("result", [])):
-            msg = item.get("message") or item.get("edited_message") or {}
-            chat = msg.get("chat", {})
-            if "id" in chat:
-                CFG["telegram_chat_id"] = str(chat["id"])
-                return str(chat["id"])
-    except Exception:
-        pass
-    return ""
-
+# ============================ 4. TELEGRAM ALERT ============================
 def send_telegram(msg):
     print("\n" + msg + "\n")
     token = CFG["telegram_token"].strip()
-    chat_id = get_chat_id(token)
-    if not token or not chat_id:
-        print("Telegram par @jspari672_forex_bot ko ek baar Start ya Hi bhejein taaki Chat ID connect ho sake.")
-        return
+    chat_id = CFG["telegram_chat_id"].strip()
     try:
         url = f"https://api.telegram.org/bot{token}/sendMessage"
-        requests.post(url, json={"chat_id": chat_id, "text": msg, "parse_mode": "HTML"}, timeout=10)
+        r = requests.post(url, json={"chat_id": chat_id, "text": msg, "parse_mode": "HTML"}, timeout=10)
+        print("Telegram Status:", r.status_code)
     except Exception as e:
         print(f"Telegram Error: {e}")
 
@@ -323,24 +306,6 @@ def run_scanner(once=False):
             break
         time.sleep(CFG["scan_interval_sec"])
 
-if __name__ == "__main__":
-    cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "test"
-    if cmd == "run":
-        run_scanner(once=False)
-    elif cmd == "test":
-        run_scanner(once=True)
-    elif cmd == "learn":
-        for k, v in GLOSSARY.items():
-            print(f"• {k.upper()}: {v}")
-    elif cmd == "pairs":
-        for k, v in ASSETS.items():
-            print(f"• {k:<8} [{v['type']:<6}] : {v['info']}")
-    elif cmd == "india":
-        print(INDIA_RULES)
-    elif cmd == "rules":
-        print(SAFETY_RULES)
-    else:
-        run_scanner(once=True)
 if __name__ == "__main__":
     send_telegram("✅ <b>Bot Connected!</b> Market scan ho raha hai...")
     cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "test"
