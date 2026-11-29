@@ -341,3 +341,22 @@ if __name__ == "__main__":
         print(SAFETY_RULES)
     else:
         run_scanner(once=True)
+if __name__ == "__main__":
+    send_telegram("✅ <b>Bot Connected!</b> Market scan ho raha hai...")
+    cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "test"
+    if cmd == "run":
+        run_scanner(once=False)
+    elif cmd == "test":
+        run_scanner(once=True)
+    elif cmd == "learn":
+        for k, v in GLOSSARY.items():
+            print(f"• {k.upper()}: {v}")
+    elif cmd == "pairs":
+        for k, v in ASSETS.items():
+            print(f"• {k:<8} [{v['type']:<6}] : {v['info']}")
+    elif cmd == "india":
+        print(INDIA_RULES)
+    elif cmd == "rules":
+        print(SAFETY_RULES)
+    else:
+        run_scanner(once=True)
