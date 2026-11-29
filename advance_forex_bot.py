@@ -2,27 +2,6 @@
 ================================================================================
 ADVANCE FOREX & CRYPTO ALGO SIGNAL BOT (5-MIN CONFIRMED + NON-REPAINTING)
 ================================================================================
-Features:
-1. Non-Repainting 5-Minute Signals (Sirf closed candle par, kabhi change nahi hoga)
-2. 4-Layer Strict Confirmation (Fake signals rokne ke liye):
-   - Layer 1: 15-Minute Higher Timeframe Trend (EMA 50 & EMA 200)
-   - Layer 2: 5-Minute Trend Alignment (EMA 9 > EMA 21 > EMA 50)
-   - Layer 3: Momentum & Strength (RSI + MACD + ADX > 25)
-   - Layer 4: Volume & Volatility Filter (ATR Stop Loss + T1/T2/T3 Targets)
-3. All Major Forex Pairs + Indian INR Pairs + Gold/Silver + Top Crypto Coins
-4. Complete Forex A-to-Z Knowledge Base, Calculators & RBI/FEMA Rules
-
-Install Required Libraries:
-  pip install yfinance pandas numpy requests
-
-Commands:
-  python advance_forex_bot.py run       -> Live 5-min signal scanner chalayein
-  python advance_forex_bot.py test      -> Abhi ke live signals check karein
-  python advance_forex_bot.py learn     -> Forex A to Z dictionary padhein
-  python advance_forex_bot.py pairs     -> Saare pairs aur coins ki list
-  python advance_forex_bot.py india     -> India RBI/FEMA legal niyam
-  python advance_forex_bot.py rules     -> Trading safety rules
-================================================================================
 """
 
 import sys
@@ -36,46 +15,41 @@ import yfinance as yf
 
 # ============================ 1. SETTINGS (CONFIGURATION) ============================
 CFG = {
-    "timeframe": "5m",              # Signal timeframe: "5m" (5 minute) ya "15m"
-    "confirm_tf": "15m",            # Bade trend ka confirmation timeframe
-    "scan_interval_sec": 300,       # Har 300 second (5 minute) mein check karega
-    "capital_usd": 1000.0,          # Aapka account balance (USD mein)
-    "risk_per_trade": 0.01,         # Har trade par sirf 1% risk
-    "max_leverage": 10,             # Maximum leverage limit
-    "min_adx": 25.0,                # ADX 25 se upar hoga tabhi signal aayega (sideways market filter)
-    "atr_sl_mult": 1.5,             # Stop-Loss = 1.5 x ATR
-    "rr_targets": (1.5, 2.5, 4.0),  # Target 1, Target 2, Target 3 (Risk:Reward)
-    "session_filter": True,         # True = Sirf active London/NY session mein forex signal dega
-    "session_utc": (7, 21),         # 07:00 UTC se 21:00 UTC (12:30 PM se 02:30 AM IST)
-    "telegram_token": "",           # Yahan apna Telegram Bot Token daalein
-    "telegram_chat_id": "",         # Yahan apna Telegram Chat ID daalein
+    "timeframe": "5m",
+    "confirm_tf": "15m",
+    "scan_interval_sec": 300,
+    "capital_usd": 1000.0,
+    "risk_per_trade": 0.01,
+    "max_leverage": 10,
+    "min_adx": 25.0,
+    "atr_sl_mult": 1.5,
+    "rr_targets": (1.5, 2.5, 4.0),
+    "session_filter": True,
+    "session_utc": (7, 21),
+    "telegram_token": "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo",
+    "telegram_chat_id": "",  # Khali chhodein - Bot khud aapka Chat ID pakad lega!
 }
 
 # ============================ 2. ALL FOREX PAIRS, METALS & COINS ============================
 ASSETS = {
-    # --- MAJOR FOREX PAIRS ---
-    "EURUSD": {"yf": "EURUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "Euro / US Dollar (Sabse zyada trade hone wala pair)"},
-    "GBPUSD": {"yf": "GBPUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "British Pound / US Dollar (Tez movement)"},
+    "EURUSD": {"yf": "EURUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "Euro / US Dollar"},
+    "GBPUSD": {"yf": "GBPUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "British Pound / US Dollar"},
     "USDJPY": {"yf": "USDJPY=X", "type": "FOREX", "pip": 0.01,   "dec": 3, "info": "US Dollar / Japanese Yen"},
     "AUDUSD": {"yf": "AUDUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "Australian Dollar / US Dollar"},
     "USDCAD": {"yf": "USDCAD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "US Dollar / Canadian Dollar"},
     "USDCHF": {"yf": "USDCHF=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "US Dollar / Swiss Franc"},
     "NZDUSD": {"yf": "NZDUSD=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "New Zealand Dollar / US Dollar"},
-    # --- CROSS / MINOR FOREX PAIRS ---
     "EURGBP": {"yf": "EURGBP=X", "type": "FOREX", "pip": 0.0001, "dec": 5, "info": "Euro / British Pound"},
     "EURJPY": {"yf": "EURJPY=X", "type": "FOREX", "pip": 0.01,   "dec": 3, "info": "Euro / Japanese Yen"},
-    "GBPJPY": {"yf": "GBPJPY=X", "type": "FOREX", "pip": 0.01,   "dec": 3, "info": "British Pound / Japanese Yen (High volatility)"},
+    "GBPJPY": {"yf": "GBPJPY=X", "type": "FOREX", "pip": 0.01,   "dec": 3, "info": "British Pound / Japanese Yen"},
     "AUDJPY": {"yf": "AUDJPY=X", "type": "FOREX", "pip": 0.01,   "dec": 3, "info": "Australian Dollar / Japanese Yen"},
-    # --- INDIAN RUPEE PAIRS (NSE/BSE LEGAL) ---
     "USDINR": {"yf": "USDINR=X", "type": "INR",   "pip": 0.01,   "dec": 4, "info": "US Dollar / Indian Rupee (NSE/BSE Legal)"},
     "EURINR": {"yf": "EURINR=X", "type": "INR",   "pip": 0.01,   "dec": 4, "info": "Euro / Indian Rupee (NSE/BSE Legal)"},
     "GBPINR": {"yf": "GBPINR=X", "type": "INR",   "pip": 0.01,   "dec": 4, "info": "British Pound / Indian Rupee (NSE/BSE Legal)"},
     "JPYINR": {"yf": "JPYINR=X", "type": "INR",   "pip": 0.01,   "dec": 4, "info": "Japanese Yen / Indian Rupee (NSE/BSE Legal)"},
-    # --- COMMODITIES (GOLD / SILVER / OIL) ---
-    "XAUUSD": {"yf": "GC=F",     "type": "METAL", "pip": 0.1,    "dec": 2, "info": "Gold / US Dollar (Sabse popular commodity)"},
+    "XAUUSD": {"yf": "GC=F",     "type": "METAL", "pip": 0.1,    "dec": 2, "info": "Gold / US Dollar"},
     "XAGUSD": {"yf": "SI=F",     "type": "METAL", "pip": 0.01,   "dec": 3, "info": "Silver / US Dollar"},
-    # --- TOP CRYPTO COINS (24x7 CHALTE HAIN) ---
-    "BTCUSD": {"yf": "BTC-USD",  "type": "CRYPTO","pip": 1.0,    "dec": 2, "info": "Bitcoin (King of Crypto)"},
+    "BTCUSD": {"yf": "BTC-USD",  "type": "CRYPTO","pip": 1.0,    "dec": 2, "info": "Bitcoin"},
     "ETHUSD": {"yf": "ETH-USD",  "type": "CRYPTO","pip": 0.1,    "dec": 2, "info": "Ethereum"},
     "SOLUSD": {"yf": "SOL-USD",  "type": "CRYPTO","pip": 0.01,   "dec": 2, "info": "Solana"},
     "XRPUSD": {"yf": "XRP-USD",  "type": "CRYPTO","pip": 0.0001, "dec": 4, "info": "Ripple (XRP)"},
@@ -118,12 +92,28 @@ SAFETY_RULES = """
 4. Pehle kam se kam 15 din Paper Trading / Demo par iske signals test karein.
 """
 
-# ============================ 4. TELEGRAM ALERT FUNCTION ============================
+# ============================ 4. AUTO CHAT-ID & TELEGRAM ALERT ============================
+def get_chat_id(token):
+    if CFG["telegram_chat_id"].strip():
+        return CFG["telegram_chat_id"].strip()
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=10).json()
+        for item in reversed(r.get("result", [])):
+            msg = item.get("message") or item.get("edited_message") or {}
+            chat = msg.get("chat", {})
+            if "id" in chat:
+                CFG["telegram_chat_id"] = str(chat["id"])
+                return str(chat["id"])
+    except Exception:
+        pass
+    return ""
+
 def send_telegram(msg):
     print("\n" + msg + "\n")
     token = CFG["telegram_token"].strip()
-    chat_id = CFG["telegram_chat_id"].strip()
+    chat_id = get_chat_id(token)
     if not token or not chat_id:
+        print("Telegram par @jspari672_forex_bot ko ek baar Start ya Hi bhejein taaki Chat ID connect ho sake.")
         return
     try:
         url = f"https://api.telegram.org/bot{token}/sendMessage"
@@ -142,33 +132,28 @@ def fetch_data(yf_symbol, interval="5m", period="5d"):
         df = df.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]].dropna()
         if df.index.tz is not None:
             df.index = df.index.tz_convert("UTC").tz_localize(None)
-        # Sabse aakhiri chal rahi (incomplete) candle ko hata dein taaki signal kabhi change/repaint na ho!
         return df.iloc[:-1].copy()
     except Exception:
         return None
 
 def add_indicators(df):
     c = df["close"]
-    # EMAs
     df["ema9"] = c.ewm(span=9, adjust=False).mean()
     df["ema21"] = c.ewm(span=21, adjust=False).mean()
     df["ema50"] = c.ewm(span=50, adjust=False).mean()
     df["ema200"] = c.ewm(span=200, adjust=False).mean()
 
-    # RSI (14)
     delta = c.diff()
     gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
     df["rsi"] = 100 - (100 / (1 + gain / loss.replace(0, np.nan)))
 
-    # MACD (12, 26, 9)
     ema12 = c.ewm(span=12, adjust=False).mean()
     ema26 = c.ewm(span=26, adjust=False).mean()
     df["macd"] = ema12 - ema26
     df["macd_sig"] = df["macd"].ewm(span=9, adjust=False).mean()
     df["macd_hist"] = df["macd"] - df["macd_sig"]
 
-    # ATR (14)
     tr = pd.concat([
         df["high"] - df["low"],
         (df["high"] - c.shift()).abs(),
@@ -176,7 +161,6 @@ def add_indicators(df):
     ], axis=1).max(axis=1)
     df["atr"] = tr.ewm(alpha=1/14, adjust=False).mean()
 
-    # ADX (14) - Trend Strength Filter
     up = df["high"].diff()
     dn = -df["low"].diff()
     pdm = pd.Series(np.where((up > dn) & (up > 0), up, 0.0), index=df.index)
@@ -190,7 +174,6 @@ def add_indicators(df):
 
 # ============================ 6. STRICT 4-LAYER SIGNAL ENGINE ============================
 def analyze_pair(symbol, meta):
-    # 1. Higher Timeframe (15m) Trend Check
     df_htf = fetch_data(meta["yf"], interval=CFG["confirm_tf"], period="10d")
     if df_htf is None or len(df_htf) < 60:
         return None
@@ -201,30 +184,27 @@ def analyze_pair(symbol, meta):
     htf_bear = htf_last["close"] < htf_last["ema50"] and htf_last["ema21"] < htf_last["ema50"]
 
     if not htf_bull and not htf_bear:
-        return None  # 15m chart sideways hai, fake signal se bachne ke liye skip karein
+        return None
 
-    # 2. Entry Timeframe (5m) Closed Candle Check
     df = fetch_data(meta["yf"], interval=CFG["timeframe"], period="5d")
     if df is None or len(df) < 60:
         return None
     df = add_indicators(df)
-    curr = df.iloc[-1]   # Aakhiri closed candle
-    prev = df.iloc[-2]   # Usse pehle wali closed candle
+    curr = df.iloc[-1]
+    prev = df.iloc[-2]
 
-    # ADX Filter: Agar trend kamzor hai (ADX < 25), toh signal reject karein
     if pd.isna(curr["adx"]) or curr["adx"] < CFG["min_adx"]:
         return None
 
     direction = None
     reasons = []
 
-    # --- STRICT BUY CONDITIONS ---
     if (
         htf_bull
         and curr["close"] > curr["ema9"] > curr["ema21"] > curr["ema50"]
         and 52 <= curr["rsi"] <= 68
         and curr["macd_hist"] > 0 and curr["macd_hist"] > prev["macd_hist"]
-        and curr["close"] > curr["open"]  # Green bullish candle close
+        and curr["close"] > curr["open"]
     ):
         direction = "BUY"
         reasons = [
@@ -234,13 +214,12 @@ def analyze_pair(symbol, meta):
             "MACD Histogram Rising"
         ]
 
-    # --- STRICT SELL CONDITIONS ---
     elif (
         htf_bear
         and curr["close"] < curr["ema9"] < curr["ema21"] < curr["ema50"]
         and 32 <= curr["rsi"] <= 48
         and curr["macd_hist"] < 0 and curr["macd_hist"] < prev["macd_hist"]
-        and curr["close"] < curr["open"]  # Red bearish candle close
+        and curr["close"] < curr["open"]
     ):
         direction = "SELL"
         reasons = [
@@ -253,7 +232,6 @@ def analyze_pair(symbol, meta):
     if not direction:
         return None
 
-    # 3. Stop-Loss & Take-Profit Calculation (ATR Based)
     dec = meta["dec"]
     entry = round(float(curr["close"]), dec)
     sl_dist = float(curr["atr"]) * CFG["atr_sl_mult"]
@@ -310,14 +288,12 @@ def format_signal(sig):
 def is_market_open(asset_type):
     now_utc = dt.datetime.now(dt.timezone.utc)
     if asset_type == "CRYPTO":
-        return True  # Crypto 24x7 khula rehta hai
-    # Forex & Metals weekend (Saturday & Sunday) band rehte hain
-    if now_utc.weekday() == 5:  # Saturday
+        return True
+    if now_utc.weekday() == 5:
         return False
-    if now_utc.weekday() == 6 and now_utc.hour < 22:  # Sunday before 22:00 UTC
+    if now_utc.weekday() == 6 and now_utc.hour < 22:
         return False
     if asset_type == "INR":
-        # Indian market 03:30 UTC (9:00 AM IST) se 11:30 UTC (5:00 PM IST) tak
         return 3 <= now_utc.hour <= 11
     if CFG["session_filter"]:
         start_h, end_h = CFG["session_utc"]
@@ -325,7 +301,7 @@ def is_market_open(asset_type):
     return True
 
 def run_scanner(once=False):
-    sent_signals = set()  # Taaki ek hi candle ka signal dobara na bheje
+    sent_signals = set()
     print(f"🚀 Algo Scanner Started | Timeframe: {CFG['timeframe']} | Confirm: {CFG['confirm_tf']}")
     while True:
         now_ist = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).strftime("%H:%M:%S IST")
@@ -345,11 +321,10 @@ def run_scanner(once=False):
             print("Koi 100% strict confirmation wala signal abhi nahi mila (Fake setups skipped).")
         if once:
             break
-        # Agle 5-minute candle close hone ka intezar
         time.sleep(CFG["scan_interval_sec"])
 
 if __name__ == "__main__":
-    cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "help"
+    cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "test"
     if cmd == "run":
         run_scanner(once=False)
     elif cmd == "test":
@@ -365,4 +340,4 @@ if __name__ == "__main__":
     elif cmd == "rules":
         print(SAFETY_RULES)
     else:
-        print("Commands: run | test | learn | pairs | india | rules")
+        run_scanner(once=True)
