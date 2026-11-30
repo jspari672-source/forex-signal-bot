@@ -21,10 +21,10 @@ CFG = {
     "capital_usd": 1000.0,
     "risk_per_trade": 0.01,
     "max_leverage": 10,
-    "min_adx": 25.0,
+    "min_adx": 20.0,
     "atr_sl_mult": 1.5,
     "rr_targets": (1.5, 2.5, 4.0),
-    "session_filter": True,
+    "session_filter": False,
     "session_utc": (7, 21),
     "telegram_token": "9019385803:AAGViyUCiSHR5QhRHzGYbfIZEkMucVkL4vo",
     "telegram_chat_id": "8614440597",
@@ -69,7 +69,7 @@ GLOSSARY = {
     "take profit (tp)": "Profit target hit hote hi trade automatic band karne ka order.",
     "ema": "Exponential Moving Average: Price ka trend batane wala indicator.",
     "rsi": "Relative Strength Index (0-100): 70+ Overbought (mehanga), 30- Oversold (sasta).",
-    "adx": "Average Directional Index: Trend kitna mazboot hai. 25 se upar = Strong Trend.",
+    "adx": "Average Directional Index: Trend kitna mazboot hai. 20 se upar = Strong Trend.",
     "atr": "Average True Range: Market mein kitni halchal (volatility) hai, SL isse set hota hai.",
     "repainting": "Jab indicator purana signal badal de. Is bot mein Sirf CLOSED candle use hoti hai, isliye signal kabhi nahi badlega.",
     "fema / rbi": "India mein forex trading ke kanoon. Sirf SEBI/RBI authorized brokers par INR pairs legal hain.",
@@ -192,7 +192,7 @@ def analyze_pair(symbol, meta):
         direction = "BUY"
         reasons = [
             "15m & 5m dono Bullish Uptrend (EMA Alignment)",
-            f"Strong Trend ADX ({curr['adx']:.1f} > 25)",
+            f"Strong Trend ADX ({curr['adx']:.1f} > 20)",
             f"RSI Healthy Momentum ({curr['rsi']:.1f})",
             "MACD Histogram Rising"
         ]
@@ -207,7 +207,7 @@ def analyze_pair(symbol, meta):
         direction = "SELL"
         reasons = [
             "15m & 5m dono Bearish Downtrend (EMA Alignment)",
-            f"Strong Trend ADX ({curr['adx']:.1f} > 25)",
+            f"Strong Trend ADX ({curr['adx']:.1f} > 20)",
             f"RSI Bearish Momentum ({curr['rsi']:.1f})",
             "MACD Histogram Falling"
         ]
@@ -307,7 +307,6 @@ def run_scanner(once=False):
         time.sleep(CFG["scan_interval_sec"])
 
 if __name__ == "__main__":
-    send_telegram("✅ <b>Bot Connected!</b> Market scan ho raha hai...")
     cmd = sys.argv[1].lower() if len(sys.argv) > 1 else "test"
     if cmd == "run":
         run_scanner(once=False)
