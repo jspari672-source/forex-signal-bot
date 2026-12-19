@@ -1,16 +1,21 @@
-Name: JS Master Crypto & Index 24x7 Bot
+name: JS Master Crypto & Index 5m Bot
 
 on:
   schedule:
-    - cron: '* /5 * * * *   # Har 10 minute mein 24 ghante chalega
+    - cron: "*/5 * * * *"   # Har 5 minute mein 24x7 run hoga
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: js-master-crypto-index-bot
+  cancel-in-progress: false
+
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
@@ -18,19 +23,24 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install Libraries
         run: pip install yfinance pandas numpy requests
 
       - name: Run Advance Crypto & Index Algo
-        run: python crypto_index_bot.py
+        run: python -u crypto_index_bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Save Bot Memory
+        if: always()
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add bot_state.json || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update state" && git push)
-
-A yml file me banao
+          if [ -f bot_state.json ]; then
+            git config --local user.email "action@github.com"
+            git config --local user.name "GitHub Action"
+            git add bot_state.json
+            git diff --cached --quiet || git commit -m "Update state"
+            git push || true
+          fi
